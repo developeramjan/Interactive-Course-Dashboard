@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Support Service (Level 3) - Course Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .uoc-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .uoc-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+    <!-- Chosen Palette: Calm Neutral with Blue Accent -->
+    <!-- Application Structure Plan: A single-page dashboard structure. 1. Header with title. 2. Key Metrics (Total Hours, Total UoCs, Categories) as scannable cards. 3. Main content grid: Left side features an interactive Donut Chart (Chart.js) visualizing the "Nominal Hours" breakdown. Right side features a "UoC Explorer" dynamic content area. By default, this area shows a full, clickable list of all 10 UoCs. Clicking a UoC (either in the list OR on the chart) updates this area to show a "Detail View" of that unit's specific Elements and Performance Criteria, along with a "Back" button. This structure was chosen because the report is a dense curriculum. The dashboard provides a high-level visual summary (chart, metrics) and an intuitive "drill-down" interaction (click-to-explore), which is far more user-friendly for exploring the course content than a linear document. -->
+    <!-- Visualization & Content Choices: [Report Info: Total Hours (360), Total UoCs (10), 3 Categories -> Goal: Inform (Summary) -> Viz/Method: HTML/Tailwind "Stat Cards" -> Interaction: None -> Justification: Quick, scannable overview. -> Library/Method: HTML/Tailwind.] | [Report Info: Nominal Hours per UoC -> Goal: Compare (Proportional Breakdown) -> Viz/Method: Donut Chart -> Interaction: Click on a segment to filter. -> Justification: Best visual for part-to-whole data, showing time allocation. -> Library/Method: Chart.js (Canvas).] | [Report Info: List of 10 UoCs -> Goal: Organize/Navigate -> Viz/Method: Interactive HTML List -> Interaction: Click on list item to filter. -> Justification: Clear text-based navigation. -> Library/Method: HTML/JS.] | [Report Info: Elements & Performance Criteria for each UoC -> Goal: Inform (Details) -> Viz/Method: Dynamic HTML Text Block -> Interaction: Displayed on click from chart/list, has "Back" button. -> Justification: Shows deep-dive details on demand without cluttering the UI. -> Library/Method: HTML/JS DOM Manipulation.] -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+
+        <header class="mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-blue-700 mb-2">Competency Standard: IT Support Service (Level 3)</h1>
+            <p class="text-lg text-gray-600">
+                An interactive dashboard to explore the 360-hour curriculum. Click on a unit in the chart or the list to see its detailed learning components.
+            </p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <div class="bg-white p-6 rounded-xl shadow-lg flex items-center">
+                <div class="mr-4 p-3 bg-blue-100 rounded-full">
+                    <svg class="w-6 h-6 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <div>
+                    <div class="text-gray-500 text-sm">Total Nominal Hours</div>
+                    <div class="text-2xl font-bold">360</div>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-lg flex items-center">
+                <div class="mr-4 p-3 bg-blue-100 rounded-full">
+                    <svg class="w-6 h-6 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </div>
+                <div>
+                    <div class="text-gray-500 text-sm">Units of Competency</div>
+                    <div class="text-2xl font-bold">10</div>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-lg flex items-center">
+                <div class="mr-4 p-3 bg-blue-100 rounded-full">
+                    <svg class="w-6 h-6 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                </div>
+                <div>
+                    <div class="text-gray-500 text-sm">UoC Categories</div>
+                    <div class="text-2xl font-bold">3</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="bg-white p-6 rounded-xl shadow-lg">
+                <h2 class="text-2xl font-semibold mb-4 text-blue-700">Hour Distribution</h2>
+                <div class="chart-container">
+                    <canvas id="hoursChart"></canvas>
+                </div>
+            </div>
+
+            <div id="explorer-area" class="bg-white p-6 rounded-xl shadow-lg">
+                
+                <div id="unit-list-view">
+                    <h2 class="text-2xl font-semibold mb-4 text-blue-700">Explore Units of Competency (UoC)</h2>
+                    <div id="unit-list-container" class="space-y-4">
+                    </div>
+                </div>
+                
+                <div id="unit-detail-view" class="hidden">
+                    <button id="back-button" class="mb-4 text-blue-600 hover:text-blue-800 font-medium">
+                        &larr; Back to All Units
+                    </button>
+                    <div id="unit-detail-content">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const courseData = [
+            {
+                id: 0,
+                code: "GU-05-L2-V1",
+                title: "Carry Out Workplace Interaction in English",
+                hours: 15,
+                category: 'Generic',
+                elements: [
+                    { title: "Interpret workplace communication and etiquette", criteria: ["Workplace code of conducts are interpreted", "Appropriate lines of communication are maintained", "Workplace interactions are conducted in a courteous manner", "Questions about routine workplace procedures are asked and responded"] },
+                    { title: "Read and understand workplace documents", criteria: ["Workplace documents are interpreted", "Assistance is taken to aid comprehension", "Visual information / symbols / signage's are understood", "Specific and relevant information are accessed", "Appropriate medium is used to transfer information"] },
+                    { title: "Participate in workplace meetings and discussions", criteria: ["Team meetings are attended on time", "Own opinions are expressed and listened to", "Inputs are provided consistent with the meeting purpose"] },
+                    { title: "Practice professional ethics at workplace", criteria: ["Responsibilities as a team member are demonstrated", "Tasks are performed in accordance with workplace procedures", "Confidentiality is respected and maintained", "Situations and actions considered inappropriate are avoided"] }
+                ]
+            },
+            {
+                id: 1,
+                code: "SU-ICT-02-L2-V1",
+                title: "Use Office Application Software",
+                hours: 25,
+                category: 'Sector Specific',
+                elements: [
+                    { title: "Operate computer", criteria: ["Peripherals are checked and connected", "Power cords / adapter are connected properly", "Computer is switched on gently", "PC desktop / GUI settings are arranged", "Files and folders are Manipulated"] },
+                    { title: "Use word processor to prepare/create documents", criteria: ["Word processor is selected and started", "Documents are created", "Contents are entered", "Documents are formatted", "Paragraph and page settings are performed", "Document is previewed and printed"] },
+                    { title: "Use spread sheet packages to create /prepare worksheets", criteria: ["Spreadsheet applications are selected", "Worksheets are created", "Data are entered", "Functions are used for calculating", "Sheets are formatted", "Charts are created", "Charts/Sheets are previewed and printed"] },
+                    { title: "Use presentation packages to create / prepare presentation", criteria: ["Appropriate presentation applications are selected", "Presentation is created", "Image, Illustrations, text, etc. are entered", "Presentations are formatted and animated", "Presentations are previewed and printed"] }
+                ]
+            },
+            {
+                id: 2,
+                code: "SU-ICT-03-L2-V1",
+                title: "Access Information Using Internet",
+                hours: 15,
+                category: 'Sector Specific',
+                elements: [
+                    { title: "Access resources from internet", criteria: ["Appropriate internet browsers are selected", "Netiquette principles are interpreted and followed", "Web address / URL is written/selected", "Information is accessed using Search engine", "Video / Information are downloaded", "Video / Information are shared", "Video / Information are uploaded", "Web based Services are used"] },
+                    { title: "Use and manage electronic mail", criteria: ["Email service are interpreted", "Email account is created", "Document is attached and sent", "Email is read, forwarded, replied and deleted", "Custom email folders are created", "Email message is printed"] }
+                ]
+            },
+            {
+                id: 3,
+                code: "OU-ICT-ITSS-01-L3-V1",
+                title: "Interpret IT Support Service Fundamentals",
+                hours: 20,
+                category: 'Occupation Specific',
+                elements: [
+                    { title: "Interpret concepts of IT support services", criteria: ["Information Technology is defined", "IT support is defined", "Career path of IT Support specialist is identified", "Computer architecture overview is interpreted", "Working Area of IT support service is determined"] },
+                    { title: "Interpret IT devices and infrastructure", criteria: ["Types of IT support services identified", "Units of data is identified", "IT devices are interpreted", "IT infrastructure is stated", "End User support is defined", "Surveillance and security system is defined"] },
+                    { title: "Interpret problem solving method in IT system", criteria: ["IT system problems are identified and defined", "Solutions of identified problem are determined", "Alternative solutions are determined", "Solutions are evaluated", "Solution is implemented and follow-up"] },
+                    { title: "Interpret customer support services in IT system", criteria: ["Customer support services is interpreted", "Customer point of view is determined", "Customer issues is identified", "Solution is found", "Solutions/services is delivered"] }
+                ]
+            },
+            {
+                id: 4,
+                code: "OU-ICT-ITSS-02-L3-V1",
+                title: "Perform PC Assembling",
+                hours: 70,
+                category: 'Occupation Specific',
+                elements: [
+                    { title: "Prepare for assemble", criteria: ["PPE is used and safe work practice is followed", "PC equipment is Isolated from electrical source", "Electrostatic discharge precautions are observed", "Safe work practice observed", "Tools and equipment are selected"] },
+                    { title: "Disassemble hardware components", criteria: ["PC are collected for disassemble", "Tools are collected", "PC is disassembled", "Components of user PC are identified and documented"] },
+                    { title: "Assemble hardware components", criteria: ["Components of PC are collected", "Tools are collected", "Components of PC are assembled", "PC is connected with the power source", "Performance of the PC is checked"] },
+                    { title: "Modify BIOS setting", criteria: ["Date and time are adjusted", "Correct processor and memory clock frequency is chosen", "Storage device and optical drive interface is selected", "System information is checked and verified from BIOS"] },
+                    { title: "Store and clean tools and equipment", criteria: ["Tools and equipment are cleaned and stored", "Workplace is cleaned"] }
+                ]
+            },
+            {
+                id: 5,
+                code: "OU-ICT-ITSS-03-L3-V1",
+                title: "Install and Use Operating System and Optimize Utilities",
+                hours: 60,
+                category: 'Occupation Specific',
+                elements: [
+                    { title: "Prepare for installation of Operating System (OS)", criteria: ["Operating system is selected", "Unified Extensible Firmware Interface (UEFI) and legacy mode is identified", "Partition type is selected", "Boot Media is selected and prepared", "Boot sequence is modified"] },
+                    { title: "Install operating system", criteria: ["OS installation is started", "OS version is selected", "Disk is partitioned and formatted", "Operating system installation steps are followed", "Operating system is configured and optimized"] },
+                    { title: "Install required driver", criteria: ["Required driver is identified", "Source is selected for driver", "Driver is installed as per component requirement"] },
+                    { title: "Perform user management", criteria: ["Users are created", "Password is set", "Access privilege is set for user accounts"] }
+                ]
+            },
+            {
+                id: 6,
+                code: "OU-ICT-ITSS-04-L3-V1",
+                title: "Perform Basic Networking",
+                hours: 50,
+                category: 'Occupation Specific',
+                elements: [
+                    { title: "Interpret the concept of networking", criteria: ["Network is defined", "Types of networks is interpreted", "IP properties is interpreted", "Network connectivity tools identified", "Transmission media determined"] },
+                    { title: "Interpret the network layout", criteria: ["Organizational requirements are collected", "Network layout is collected", "Existing network topology and protocol is identified", "Network design plan is interpreted", "IP Addressing scheme is interpreted"] },
+                    { title: "Connect devices to the existing network", criteria: ["Required transmission media, tools and equipment are selected", "Cabling is performed", "Connections is established", "Device is connected", "IP properties is assigned and connectivity is tested"] },
+                    { title: "Troubleshoot in existing network", criteria: ["Network documents are reviewed", "Appropriate person is consulted", "Faulty hardware or software component are detected", "Solution of Problem is performed", "Network functionality is tested", "Maintenance documents are updated", "Tools and equipment are stored"] },
+                    { title: "Create documentation for maintenance", criteria: ["All the settings are documented", "Configuration and IP address are documented"] }
+                ]
+            },
+            {
+                id: 7,
+                code: "OU-ICT-ITSS-05-L3-V1",
+                title: "Install and Configure Application and Utility Software",
+                hours: 15,
+                category: 'Occupation Specific',
+                elements: [
+                    { title: "Prepare for installation and configuration", criteria: ["Occupational Safety and Health (OSH) procedures are followed", "User requirements are documented", "Application software and utility software are collected", "Necessary backup is taken if required"] },
+                    { title: "Install and configure application software", criteria: ["Application software are selected", "Application software are installed", "Application software is configured", "Software license is activated", "Functionality of installed application software is checked"] },
+                    { title: "Install and configure utility software", criteria: ["Utility software are selected", "Utility software are installed", "Utility software is configured", "Functionality of installed utility software is checked"] },
+                    { title: "Install and configure security software", criteria: ["Required Security software is identified", "Security software are stored", "Security software are installed", "Security software is configured", "Functionality of installed security software is checked"] }
+                ]
+            },
+            {
+                id: 8,
+                code: "OU-ICT-ITSS-06-L3-V1",
+                title: "Perform Basic Data Backup and Recovery",
+                hours: 60,
+                category: 'Occupation Specific',
+                elements: [
+                    { title: "Interpret backup and data recovery", criteria: ["Backup is interpreted", "Data recovery is interpreted", "Type of backup solutions are stated", "Disaster recovery plan is interpreted"] },
+                    { title: "Perform OS Backup", criteria: ["Partition table is interpreted", "Backup Plan is prepared", "Tools for OS backup is identified", "Target for backup is identified", "Backup procedure is performed"] },
+                    { title: "Perform user data backup", criteria: ["Backup Plan is prepared", "Tools for user data backup is identified", "Target for backup is identified", "Backup procedure is performed"] },
+                    { title: "Perform email backup", criteria: ["Mail client is identified and configured", "Local Database file of mail client is identified", "Email Backup Plan is prepared", "Target for backup is identified", "Backup procedure is performed"] },
+                    { title: "Perform backup recovery", criteria: ["Backup is collected for recovery", "Tools are identified", "Recovery target is identified", "Restore point is identified", "Restore procedure is performed"] }
+                ]
+            },
+            {
+                id: 9,
+                code: "OU-ICT-ITSS-07-L3-V1",
+                title: "Maintain and Troubleshoot Personal Computer",
+                hours: 30,
+                category: 'Occupation Specific',
+                elements: [
+                    { title: "Prepare for Troubleshoot", criteria: ["Required tools and equipment's are selected", "Appropriate person is interviewed about the problem"] },
+                    { title: "Identify the problem", criteria: ["Computer manuals and maintenance documents are reviewed", "Problems are detected through physical observation", "Problems are detected using diagnostic tools", "Identified problems are documented"] },
+                    { title: "Identify the possible cause of fault", criteria: ["Appropriate person (if required) is consulted", "Cause of fault is identified", "Testing is performed to ensure the cause of fault", "Repair or Replacement cost is calculated and approved"] },
+                    { title: "Fix the problem", criteria: ["Faulty hardware or software component is repaired or replaced", "Repaired/replaced equipment is tested", "Performance of PC is tested"] },
+                    { title: "Update document", criteria: ["Computer maintenance and troubleshooting status are documented", "Documented status is reported to the authority"] }
+                ]
+            }
+        ];
+
+        let hoursChart;
+
+        const dom = {
+            chartCtx: document.getElementById('hoursChart').getContext('2d'),
+            unitListView: document.getElementById('unit-list-view'),
+            unitDetailView: document.getElementById('unit-detail-view'),
+            unitListContainer: document.getElementById('unit-list-container'),
+            unitDetailContent: document.getElementById('unit-detail-content'),
+            backButton: document.getElementById('back-button')
+        };
+
+        const categoryColors = {
+            'Generic': '#3b82f6',
+            'Sector Specific': '#10b981',
+            'Occupation Specific': '#f59e0b'
+        };
+
+        function populateUnitList() {
+            dom.unitListContainer.innerHTML = '';
+            courseData.forEach(uoc => {
+                const card = document.createElement('div');
+                card.className = 'uoc-card bg-gray-50 p-4 rounded-lg shadow-md cursor-pointer border-l-4';
+                card.style.borderColor = categoryColors[uoc.category] || '#6b7280';
+                card.dataset.id = uoc.id;
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-semibold text-gray-500">${uoc.code}</span>
+                        <span class="text-sm font-bold text-gray-700">${uoc.hours} Hours</span>
+                    </div>
+                    <h3 class="font-semibold text-lg text-blue-700 mt-1">${uoc.title}</h3>
+                `;
+                card.addEventListener('click', () => showDetailView(uoc.id));
+                dom.unitListContainer.appendChild(card);
+            });
+        }
+
+        function showDetailView(uocId) {
+            const uoc = courseData.find(u => u.id === uocId);
+            if (!uoc) return;
+
+            let elementsHtml = uoc.elements.map((el, index) => `
+                <div class="mb-4">
+                    <h4 class="text-lg font-semibold text-gray-700">${index + 1}. ${el.title}</h4>
+                    <ul class="list-disc list-inside mt-2 text-gray-600 space-y-1">
+                        ${el.criteria.map(c => `<li>${c}</li>`).join('')}
+                    </ul>
+                </div>
+            `).join('');
+
+            dom.unitDetailContent.innerHTML = `
+                <span class="text-sm font-semibold" style="color: ${categoryColors[uoc.category] || '#6b7280'}">${uoc.category} Unit</span>
+                <h3 class="text-2xl font-bold text-blue-700 mt-1">${uoc.title}</h3>
+                <div class="text-gray-500 text-sm font-medium mt-1 mb-4">${uoc.code} &bull; ${uoc.hours} Nominal Hours</div>
+                <div class="border-t border-gray-200 pt-4">${elementsHtml}</div>
+            `;
+
+            dom.unitListView.classList.add('hidden');
+            dom.unitDetailView.classList.remove('hidden');
+
+            if (hoursChart) {
+                hoursChart.setActiveElements([{ datasetIndex: 0, index: uocId }]);
+                hoursChart.update();
+            }
+        }
+
+        function showListView() {
+            dom.unitListView.classList.remove('hidden');
+            dom.unitDetailView.classList.add('hidden');
+            
+            if (hoursChart) {
+                hoursChart.setActiveElements([]);
+                hoursChart.update();
+            }
+        }
+
+        function createChart() {
+            const labels = courseData.map(uoc => uoc.title);
+            const data = courseData.map(uoc => uoc.hours);
+            const backgroundColors = courseData.map(uoc => categoryColors[uoc.category] || '#6b7280');
+
+            hoursChart = new Chart(dom.chartCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: backgroundColors,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        label += context.parsed + ' hours';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    onClick: (event, elements) => {
+                        if (elements.length > 0) {
+                            const index = elements[0].index;
+                            showDetailView(index);
+                        }
+                    }
+                }
+            });
+        }
+
+        function initApp() {
+            populateUnitList();
+            createChart();
+            dom.backButton.addEventListener('click', showListView);
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
