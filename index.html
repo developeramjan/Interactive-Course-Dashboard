@@ -375,5 +375,38 @@
 
         document.addEventListener('DOMContentLoaded', initApp);
     </script>
+
+    <!-- Beautiful Animated Footer -->
+    <footer class="mt-12 py-6 w-full bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 text-white relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 animate-gradient"></div>
+        <div class="container mx-auto px-4 relative z-10">
+            <div class="text-center">
+                <h2 class="text-2xl md:text-3xl font-bold mb-2 animate-pulse">SAYED RAMJAN ISLAM</h2>
+                <p class="text-sm md:text-base opacity-90 animate-fadeIn">© 2025 All Rights Reserved</p>
+            </div>
+        </div>
+    </footer>
+
+    <style>
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-gradient {
+            background-size: 200% 200%;
+            animation: gradient 15s ease infinite;
+        }
+
+        .animate-fadeIn {
+            animation: fadeIn 1s ease-out forwards;
+        }
+    </style>
 </body>
 </html>
